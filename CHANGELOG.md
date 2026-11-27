@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-11-24
+
+### Changed
+
+- Updated `biometric_cipher` to 0.2.0; see that package's changelog for the Android changes it
+  brings.
+- Android: because 0.2.0 reports the device's real hardware-backed keystore status,
+  `determineBiometricState` answers `BiometricState.tpmUnsupported` and `setupBiometry` throws
+  `BiometricException(notAvailable)` on a device or emulator whose keys are not protected by secure
+  hardware; 2.0.0 proceeded there.
+
 ## [2.0.0] - 2026-11-05
 
 This release contains three breaking changes relative to `1.x`.

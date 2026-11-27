@@ -10,10 +10,15 @@ class SecureServiceImpl(
     private val secureRepository: SecureRepository,
     private val authenticateService: AuthenticateService
 ) : SecureService {
-    override fun getTPMStatus(): TPMStatus = TPMStatus.SUPPORTED
+    override suspend fun getTPMStatus(): TPMStatus =
+        if (secureRepository.isHardwareBackedKeyStoreAvailable()) {
+            TPMStatus.SUPPORTED
+        } else {
+            TPMStatus.UNSUPPORTED
+        }
 
     @Throws(Exception::class)
-    override fun generateKey(tag: String) {
+    override suspend fun generateKey(tag: String) {
         if (!checkCryptoStatus()) {
             throw BiometricException.BiometricNotSupported()
         }
@@ -52,16 +57,14 @@ class SecureServiceImpl(
 
     @Throws(Exception::class)
     override fun deleteKey(tag: String) {
-        if (!checkCryptoStatus()) {
-            throw BiometricException.BiometricNotSupported()
-        }
-
+        // Deletion needs neither biometrics nor secure hardware, and gating it strands a key this
+        // device can no longer use. isKeyValid is ungated for the same reason.
         secureRepository.deleteKey(tag)
     }
 
     override fun isKeyValid(tag: String): Boolean = secureRepository.isKeyValid(tag)
 
-    private fun checkCryptoStatus(): Boolean =
+    private suspend fun checkCryptoStatus(): Boolean =
         getTPMStatus() == TPMStatus.SUPPORTED
                 && authenticateService.getBiometryStatus() == BiometricStatus.SUPPORTED
 

@@ -2,6 +2,9 @@ package com.adguard.cryptowallet.biometric_cipher.repositories
 
 // Android SDK
 import android.content.pm.PackageManager
+import android.os.Build
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyInfo
 import android.security.keystore.KeyProperties
 
 // AndroidX
@@ -12,7 +15,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 
 // Javax
+import java.security.KeyStore
+import java.util.UUID
 import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKeyFactory
+import kotlinx.coroutines.runBlocking
 
 // JUnit & Test Frameworks
 import junit.framework.TestCase.assertEquals
@@ -29,6 +37,7 @@ import org.junit.runner.RunWith
 // Project-specific imports
 import com.adguard.cryptowallet.biometric_cipher.errors.ErrorType
 import com.adguard.cryptowallet.biometric_cipher.exceptions.CryptographicException
+import com.adguard.cryptowallet.biometric_cipher.objects.SecureObjects
 
 /**
  * Instrumentation test (runs on a device/emulator).
@@ -56,7 +65,76 @@ class SecureRepositoryInstrumentedTest {
 
         biometricManager = BiometricManager.from(context)
 
-        repository = SecureRepositoryImpl(packageManager, biometricManager)
+        repository = SecureRepositoryImpl(packageManager)
+    }
+
+    // ------------------------------------------------------------------------
+    //  Hardware-backed keystore probe
+    // ------------------------------------------------------------------------
+    @Test
+    fun isHardwareBackedKeyStoreAvailable_probesWithoutThrowingOrLeavingAProbeKey() {
+        val keyStore = KeyStore.getInstance(SecureObjects.ANDROID_KEYSTORE)
+        keyStore.load(null)
+        val aliasesBefore = keyStore.aliases().toList().toSet()
+
+        // Answers on every device, including one without a TEE, instead of throwing.
+        runBlocking { repository.isHardwareBackedKeyStoreAvailable() }
+
+        assertEquals(
+            "the hardware probe must not leave its throw-away key behind",
+            aliasesBefore,
+            keyStore.aliases().toList().toSet(),
+        )
+    }
+
+    @Test
+    fun isHardwareBackedKeyStoreAvailable_agreesWithTheKeyInfoOfARealKey() {
+        val keyStore = KeyStore.getInstance(SecureObjects.ANDROID_KEYSTORE).apply { load(null) }
+        val alias = "aw3333_hw_witness_${UUID.randomUUID()}"
+
+        try {
+            val keyGenerator = KeyGenerator.getInstance(
+                KeyProperties.KEY_ALGORITHM_AES, SecureObjects.ANDROID_KEYSTORE,
+            )
+            keyGenerator.init(
+                KeyGenParameterSpec.Builder(
+                    alias,
+                    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+                ).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setKeySize(WRAPPING_KEY_SIZE)
+                    .build(),
+            )
+            val key = keyGenerator.generateKey()
+
+            val keyInfo = SecretKeyFactory.getInstance(
+                KeyProperties.KEY_ALGORITHM_AES, SecureObjects.ANDROID_KEYSTORE,
+            ).getKeySpec(key, KeyInfo::class.java) as KeyInfo
+
+            assertEquals(
+                "a freshly generated wrapping key must be $WRAPPING_KEY_SIZE bits",
+                WRAPPING_KEY_SIZE,
+                keyInfo.keySize,
+            )
+
+            val expectedHardwareBacked =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    keyInfo.securityLevel == KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT ||
+                        keyInfo.securityLevel == KeyProperties.SECURITY_LEVEL_STRONGBOX ||
+                        keyInfo.securityLevel == KeyProperties.SECURITY_LEVEL_UNKNOWN_SECURE
+                } else {
+                    @Suppress("DEPRECATION")
+                    keyInfo.isInsideSecureHardware
+                }
+
+            assertEquals(
+                "the probe's verdict must match the KeyInfo of a key generated the same way",
+                expectedHardwareBacked,
+                runBlocking { repository.isHardwareBackedKeyStoreAvailable() },
+            )
+        } finally {
+            keyStore.deleteEntry(alias)
+        }
     }
 
     // ------------------------------------------------------------------------
@@ -240,5 +318,6 @@ class SecureRepositoryInstrumentedTest {
 
     companion object {
         private const val TEST_KEY_ALIAS = "test_key_alias"
+        private const val WRAPPING_KEY_SIZE = 256
     }
 }

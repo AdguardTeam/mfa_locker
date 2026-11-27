@@ -20,4 +20,6 @@ interface SecureRepository {
     fun deleteKey(tag: String)
 
     fun isKeyValid(tag: String): Boolean
+
+    suspend fun isHardwareBackedKeyStoreAvailable(): Boolean
 }

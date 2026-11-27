@@ -27,11 +27,7 @@ class BiometricCipherPlugin : FlutterPlugin, ActivityAware {
         val packageManager = context.packageManager
         val biometricManager = BiometricManager.from(context)
 
-        val secureRepository = SecureRepositoryImpl(
-            packageManager = packageManager,
-            biometricManager = biometricManager
-
-        )
+        val secureRepository = SecureRepositoryImpl(packageManager = packageManager)
         val biometricPromptFactory = BiometricPromptFactoryImpl()
         val authenticationRepository = AuthenticationRepositoryImpl(
             biometricManager = biometricManager,

@@ -3,9 +3,9 @@ package com.adguard.cryptowallet.biometric_cipher.services
 import com.adguard.cryptowallet.biometric_cipher.enums.TPMStatus
 
 interface SecureService {
-    fun getTPMStatus(): TPMStatus
+    suspend fun getTPMStatus(): TPMStatus
 
-    fun generateKey(tag: String)
+    suspend fun generateKey(tag: String)
 
     suspend fun encrypt(tag: String, data: String): String
 
