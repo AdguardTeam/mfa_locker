@@ -19,7 +19,7 @@ The repo contains:
 
 | Field | Value |
 |-------|-------|
-| **Language** | Dart 3.5+ / Flutter 3.38.3 |
+| **Language** | Dart 3.5+ / Flutter 3.47.8 |
 | **State Management** | `flutter_bloc` 8.1.6 + custom `action_bloc` (local package) with `freezed` for immutable states/events |
 | **Architecture** | Library: Locker → Security → Storage → Crypto. Example app: UI → BLoC → Repository → MFALocker |
 | **Encryption** | AES-256-GCM (authenticated encryption) via `cryptography` 2.7.0 |
@@ -123,12 +123,12 @@ mfa_locker/
 ├── pubspec.yaml
 ├── analysis_options.yaml
 ├── Makefile                         # Proxy to example/Makefile
-└── .ci-flutter-version              # Pinned Flutter version: 3.38.3
+└── .ci-flutter-version              # Pinned Flutter version: 3.47.8
 ```
 
 ## Build And Test Commands
 
-Flutter version is pinned via `.ci-flutter-version` (→ **3.38.3**). Use `fvm` to match.
+Flutter version is pinned via `.ci-flutter-version` (→ **3.47.8**). Use `fvm` to match.
 
 ### Library (root)
 
@@ -405,5 +405,5 @@ formatter:
 | `uuid` | 4.5.1 | UUID v4 generation |
 | `biometric_cipher` | local path | Hardware-backed biometric operations |
 | `collection` | 1.19.1 | Collection utilities |
-| `meta` | 1.17.0 | Annotations (`@visibleForTesting`) |
+| `meta` | 1.19.0 | Annotations (`@visibleForTesting`) |
 | `path` | 1.9.1 | File path utilities |

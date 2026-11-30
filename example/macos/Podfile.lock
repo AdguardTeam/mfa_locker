@@ -31,7 +31,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   biometric_cipher: 6a3fcd19ead2e0bc9bf0e90959228321d725fb51
-  FlutterMacOS: d0db08ddef1a9af05a5ec4b724367152bb0500b1
+  FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
   macos_window_utils: 23f54331a0fd51eea9e0ed347253bf48fd379d1d
   objective_c: ec13431e45ba099cb734eb2829a5c1cd37986cba
   package_info_plus: df1c3739865b25efce1baa132886908723813bae

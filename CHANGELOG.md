@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-11-27
+
+No API changes.
+
+### Changed
+
+- Requires Flutter 3.47.8 or newer (`environment.flutter` raised from `>=3.35.0`)
+- `biometric_cipher` Android build tooling: Android Gradle Plugin 8.9.1 → 8.11.1, Kotlin 2.1.0 → 2.2.20, Gradle wrapper 8.12 → 8.14.3.
+
 ## [2.1.0] - 2026-11-24
 
 ### Changed

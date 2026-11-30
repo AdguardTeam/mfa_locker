@@ -9,6 +9,10 @@ analyzer:
     - "**.g.dart"
     - lib/gen/**
     - packages/**
+    - android/**
+    - ios/**
+    - windows/**
+    - macos/**
 
   language:
     strict-raw-types: true

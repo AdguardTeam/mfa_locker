@@ -73,9 +73,9 @@ class _DuplicateEntryDialogState extends State<DuplicateEntryDialog> {
         Text(
           _usesPassword
               ? 'Demo: duplicating normally derives the key twice (read + write). '
-                  'With a transaction, both operations run under one derivation.'
+                    'With a transaction, both operations run under one derivation.'
               : 'Demo: duplicating normally needs two biometric checks (read + write). '
-                  'With a transaction, both operations run under one check.',
+                    'With a transaction, both operations run under one check.',
           style: const TextStyle(fontSize: 13),
         ),
       ],
