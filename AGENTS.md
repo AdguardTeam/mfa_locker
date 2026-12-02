@@ -113,7 +113,9 @@ mfa_locker/
 │   ├── packages/
 │   │   ├── action_bloc/             # Custom flutter_bloc extension adding side-effect Actions
 │   │   └── package_info_plus/       # Platform integration
-│   └── Makefile                     # Build targets for example app
+│   ├── ios/, macos/                 # Each with Gemfile + fastlane/ (Fastfile, Matchfile, .env) for CI signing builds
+│   ├── make/ci.mk                   # CI-only gha-* targets (prepare, build, lint, test), included by Makefile
+│   └── Makefile                     # Developer build targets for example app; includes make/ci.mk
 ├── test/
 │   ├── locker/                      # MFALocker, transaction, lane and zone tests (models/, utils/ nested; *_helpers.dart stubs)
 │   ├── security/                    # CipherFunc and provider tests

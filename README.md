@@ -365,32 +365,23 @@ fvm flutter run
 
 ---
 
-## Building for CI/CD
+## Building
 
-This project uses [fvm](https://fvm.app/) (Flutter Version Management) to ensure consistent Flutter/Dart versions across environments.
+### Local development
 
-### Prerequisites
+Use [fvm](https://fvm.app/) to run the Flutter version pinned for CI (see [Environment Requirements](#environment-requirements)):
 
-1. **Install fvm:**
-   ```bash
-   dart pub global activate fvm
-   ```
-
-2. **Configure fvm for the project:**
-   ```bash
-   fvm install
-   fvm use
-   ```
-
-### CI/CD Build Commands
+```bash
+dart pub global activate fvm
+fvm use 3.47.8
+```
 
 ```bash
 # Library — analyze, test, format
 fvm flutter pub get
-fvm dart analyze
+fvm flutter analyze --fatal-warnings --fatal-infos --no-pub .
 fvm flutter test
 fvm dart format . --line-length 120
-fvm dart fix --apply
 
 # Example app — common setup (required before any platform build)
 cd example
@@ -409,59 +400,13 @@ Platform-specific build commands (run from `example/`):
 
 Windows builds are password-only: biometric authentication is not available on that platform.
 
-### GitHub Actions Example
+### CI
 
-```yaml
-name: CI
-
-on:
-  push:
-    branches: [master]
-  pull_request:
-    branches: [master]
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install fvm
-        run: dart pub global activate fvm
-
-      - name: Setup Flutter via fvm
-        run: |
-          fvm install
-          fvm flutter --version
-
-      - name: Get dependencies
-        run: fvm flutter pub get
-
-      - name: Analyze
-        run: fvm dart analyze
-
-      - name: Run tests
-        run: fvm flutter test
-
-      - name: Check formatting
-        run: fvm dart format --set-exit-if-changed .
-
-      - name: Get example dependencies
-        run: |
-          cd example
-          fvm flutter pub get
-
-      - name: Generate freezed classes
-        run: |
-          cd example
-          fvm dart run build_runner build --delete-conflicting-outputs
-
-      - name: Build example (Android)
-        run: |
-          cd example
-          fvm flutter build apk --release
-```
+Pull requests are built by `.github/workflows/pr-build.yml` with the shared `flutter-actions` workflows:
+tests of the library and the plugin, a FIXME check, and signed builds of the example app for Android, iOS, macOS
+and Windows (on draft pull requests only iOS is built). The commands the jobs run are the `gha-*` make targets in
+`example/make/ci.mk`; tool versions are pinned in `.github/workflows/toolchain-pins.yml`. CI uses the Flutter SDK
+from the build images directly, not fvm.
 
 ### Environment Requirements
 

@@ -13,6 +13,7 @@
 	gha-prepare-android gha-prepare-ios gha-prepare-macos gha-prepare-windows \
 	gha-build-android-apk gha-config-ios gha-config-macos \
 	gha-build-ios gha-build-macos gha-build-windows \
+	gha-deps gha-format-check gha-analyze \
 	gha-test-prepare gha-test
 
 GHA_BUILD_NAME_ARG := $(if $(BUILD_NAME),--build-name=$(BUILD_NAME),)
@@ -97,6 +98,29 @@ gha-build-windows:
 	@echo "*  Building Windows app... *"
 	flutter build windows -t 'lib/main.dart' $(GHA_BUILD_NAME_ARG) $(GHA_BUILD_NUMBER_ARG) --no-pub
 	@echo "*  Windows build complete. *"
+
+### Lint
+# Covers the library (repository root), the biometric_cipher plugin and the
+# example app. gha-analyze needs gha-prepare first (example code generation).
+
+gha-deps:
+	@echo "*  Resolving dependencies... *"
+	cd .. && flutter pub get
+	cd ../packages/biometric_cipher && flutter pub get
+	@echo "*  Dependencies resolved. *"
+
+gha-format-check:
+	@echo "*  Checking formatting... *"
+	cd .. && dart format -o none --set-exit-if-changed --line-length 120 \
+		lib test packages/biometric_cipher/lib packages/biometric_cipher/test example/lib
+	@echo "*  Formatting check complete. *"
+
+gha-analyze:
+	@echo "*  Analyzing code... *"
+	cd .. && flutter analyze --fatal-warnings --fatal-infos --no-pub .
+	cd ../packages/biometric_cipher && flutter analyze --fatal-warnings --fatal-infos --no-pub .
+	flutter analyze --fatal-warnings --fatal-infos --no-pub .
+	@echo "*  Code analysis complete. *"
 
 ### Tests
 # The tests belong to the library (repository root) and to the biometric_cipher
