@@ -31,20 +31,13 @@ android {
 
     signingConfigs {
         create("release") {
-            val keystoreFile = file("release.keystore")
-            val keystorePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
-            val keyAliasValue = System.getenv("KEY_ALIAS") ?: ""
-            val keyPasswordValue = System.getenv("KEY_PASSWORD") ?: ""
-
-            if (keystoreFile.exists()
-                && keystorePassword.isNotEmpty()
-                && keyAliasValue.isNotEmpty()
-                && keyPasswordValue.isNotEmpty()
-            ) {
-                storeFile = keystoreFile
-                storePassword = keystorePassword
-                keyAlias = keyAliasValue
-                keyPassword = keyPasswordValue
+            // CI (flutter-actions) passes the signing key from Vault as Gradle properties.
+            val signingKeyAlias = findProperty("signingConfigKeyAlias")?.toString()
+            if (!signingKeyAlias.isNullOrEmpty()) {
+                storeFile = file(findProperty("signingConfigKeyStorePath").toString())
+                storePassword = findProperty("signingConfigKeyStorePassword").toString()
+                keyAlias = signingKeyAlias
+                keyPassword = findProperty("signingConfigKeyPassword").toString()
             } else {
                 storeFile = file("debug.keystore")
                 storePassword = "android"

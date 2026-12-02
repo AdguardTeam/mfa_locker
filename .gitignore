@@ -61,6 +61,7 @@ lib/common/localization/generated/
 .env
 .env.*
 !.env.example
+!**/fastlane/.env
 *.key
 *.pem
 *.p12

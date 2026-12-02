@@ -471,7 +471,7 @@ jobs:
 | Flutter SDK | 3.47.8 (pinned; constraint >=3.47.8 <4.0.0) |
 | fvm | Latest |
 
-Flutter version is pinned via `.ci-flutter-version` (currently **3.47.8**). Use `fvm` to match.
+Flutter version is pinned in `.github/workflows/toolchain-pins.yml` (currently **3.47.8**). Use `fvm` to match.
 
 ---
 

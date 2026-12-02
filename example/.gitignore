@@ -50,6 +50,9 @@ lib/common/localization/generated/
 /android/app/profile
 /android/app/release
 
+# Bundler (Fastlane) local gem installs
+.bundle/
+
 # FVM
 .fvm/
 .fvmrc

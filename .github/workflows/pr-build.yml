@@ -1,0 +1,127 @@
+name: PR Build
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+# The app lives in example/, so every command starts with `cd example` (the make targets
+# are in example/make/ci.mk) and every path passed to flutter-actions is relative to the
+# repository root.
+jobs:
+  prepare:
+    runs-on: [team-flutter]
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: AdGuardSoftwareLimited/actions/actions/epoch-version-metadata@master
+        id: meta
+
+  toolchain-pins:
+    uses: ./.github/workflows/toolchain-pins.yml
+
+  check-fixme:
+    uses: AdGuardSoftwareLimited/actions/.github/workflows/check-fixme.yml@master
+    with:
+      team: flutter
+
+  # lint:
+  #   uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/lint.yml@master
+  #   with:
+  #     container-image: ${{ needs.toolchain-pins.outputs.container-image }}
+  #     dependencies-command: cd example && make gha-deps
+  #     format-check-command: cd example && make gha-format-check
+  #     prepare-command: cd example && make gha-prepare
+  #     analyze-command: cd example && make gha-analyze
+
+  test:
+    needs: [toolchain-pins]
+    if: >-
+      github.event.pull_request.draft == false
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/test.yml@master
+    with:
+      container-image: ${{ needs.toolchain-pins.outputs.container-image }}
+      prepare-command: cd example && make gha-test-prepare
+      test-command: cd example && make gha-test
+
+  build-android:
+    needs: [prepare, toolchain-pins]
+    if: >-
+      github.event.pull_request.draft == false
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-android.yml@master
+    with:
+      container-image: ${{ needs.toolchain-pins.outputs.container-image }}
+      build-command: cd example && make gha-prepare-android && make gha-build-android-apk
+      vault-url: ${{ vars.VAULT_URL }}
+      vault-role: mfa-locker-app
+      version: ${{ needs.prepare.outputs.version }}
+      build-number: ${{ github.run_number }}
+      artifact-name: mfa-locker-android-pr
+      artifact-path: example/build/app/outputs/flutter-apk/app-release.apk
+
+  build-ios:
+    needs: [prepare, toolchain-pins]
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-ios.yml@master
+    with:
+      flutter-version: ${{ needs.toolchain-pins.outputs.flutter-version }}
+      ruby-version: ${{ needs.toolchain-pins.outputs.ruby-version }}
+      bundler-version: ${{ needs.toolchain-pins.outputs.bundler-version }}
+      ios-working-directory: example/ios
+      fastlane-env-path: example/ios/fastlane/.env
+      prepare-command: cd example && make gha-prepare-ios
+      config-command: cd example && make gha-config-ios
+      build-command: cd example && make gha-build-ios
+      build-mode: ipa
+      signing-type: adhoc
+      version: ${{ needs.prepare.outputs.version }}
+      build-number: ${{ github.run_number }}
+      artifact-name: mfa-locker-ios-pr
+      artifact-path: example/ios/build/MFALocker.ipa
+
+  build-macos:
+    needs: [prepare, toolchain-pins]
+    if: >-
+      github.event.pull_request.draft == false
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-macos.yml@master
+    with:
+      flutter-version: ${{ needs.toolchain-pins.outputs.flutter-version }}
+      ruby-version: ${{ needs.toolchain-pins.outputs.ruby-version }}
+      bundler-version: ${{ needs.toolchain-pins.outputs.bundler-version }}
+      macos-working-directory: example/macos
+      fastlane-env-path: example/macos/fastlane/.env
+      prepare-command: cd example && make gha-prepare-macos
+      config-command: cd example && make gha-config-macos
+      build-command: cd example && make gha-build-macos
+      macos-signing-type: developer_id
+      dmg-app-path: example/macos/build/MFALocker.app
+      dmg-output-path: example/macos/build/MFALocker.dmg
+      version: ${{ needs.prepare.outputs.version }}
+      build-number: ${{ github.run_number }}
+      artifact-name: mfa-locker-macos-pr
+      artifact-path: example/macos/build/MFALocker.dmg
+
+  build-windows:
+    needs: [prepare, toolchain-pins]
+    if: >-
+      github.event.pull_request.draft == false
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-windows.yml@master
+    with:
+      flutter-version: ${{ needs.toolchain-pins.outputs.flutter-version }}
+      project-directory: example
+      build-command: cd example && make gha-prepare-windows && make gha-build-windows
+      build-mode: msix
+      vault-role: mfa-locker-app
+      version: ${{ needs.prepare.outputs.version }}
+      build-number: ${{ github.run_number }}
+      artifact-name: mfa-locker-windows-pr
+      artifact-path: example/build/windows/x64/runner/msix/*.msix
