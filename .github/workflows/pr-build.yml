@@ -35,14 +35,15 @@ jobs:
     with:
       team: flutter
 
-  # lint:
-  #   uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/lint.yml@master
-  #   with:
-  #     container-image: ${{ needs.toolchain-pins.outputs.container-image }}
-  #     dependencies-command: cd example && make gha-deps
-  #     format-check-command: cd example && make gha-format-check
-  #     prepare-command: cd example && make gha-prepare
-  #     analyze-command: cd example && make gha-analyze
+  lint:
+    needs: [toolchain-pins]
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/lint.yml@master
+    with:
+      container-image: ${{ needs.toolchain-pins.outputs.container-image }}
+      dependencies-command: cd example && make gha-deps
+      format-check-command: cd example && make gha-format-check
+      prepare-command: cd example && make gha-prepare
+      analyze-command: cd example && make gha-analyze
 
   test:
     needs: [toolchain-pins]
