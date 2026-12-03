@@ -403,7 +403,7 @@ Windows builds are password-only: biometric authentication is not available on t
 ### CI
 
 Pull requests are built by `.github/workflows/pr-build.yml` with the shared `flutter-actions` workflows:
-tests of the library and the plugin, a FIXME check, and signed builds of the example app for Android, iOS, macOS
+tests of the library and the plugin, lint, the `check-fixme` job, and signed builds of the example app for Android, iOS, macOS
 and Windows (on draft pull requests only iOS is built). The commands the jobs run are the `gha-*` make targets in
 `example/make/ci.mk`; tool versions are pinned in `.github/workflows/toolchain-pins.yml`. CI uses the Flutter SDK
 from the build images directly, not fvm.
