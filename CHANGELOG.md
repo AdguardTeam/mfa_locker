@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.1] - 2026-12-07
+
+No API changes.
+
+### Changed
+
+- README: the native biometric prompt reference now lives in `biometric_cipher`, which owns the
+  per-platform strings, what the system substitutes and the known limits; the library-side section
+  keeps only which operations reach a dialog. Claims were corrected against the source — macOS
+  setup shows no dialog, a one-shot call prompts again in its own transaction, and Android's prompt
+  is the system one only from API 28.
+
 ## [2.2.0] - 2026-11-27
 
 No API changes.

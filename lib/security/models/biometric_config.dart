@@ -10,7 +10,7 @@ class BiometricConfig {
   /// Main title shown in the biometric prompt.
   final String promptTitle;
 
-  /// Subtitle displayed under the main biometric prompt title.
+  /// Subtitle displayed under the main biometric prompt title on Android; Apple shows no subtitle.
   final String promptSubtitle;
 
   /// Label for the cancel button on Android biometric prompts.

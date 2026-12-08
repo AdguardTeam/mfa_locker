@@ -231,6 +231,10 @@ await locker.teardownBiometry(
 );
 ```
 
+Each platform shows a different subset of these strings, and only some of them reach the prompt at
+all — see [Biometric prompt text](packages/biometric_cipher/README.md#biometric-prompt-text) for the
+per-platform breakdown.
+
 ### 5. Lock Management
 
 ```dart
@@ -325,6 +329,52 @@ try {
   // Locker session error — check e.type for specifics
 }
 ```
+
+## Native Biometric Prompts
+
+`BiometricConfig` asks each platform to localize its biometric dialogs. The library forwards it to
+[`biometric_cipher`](packages/biometric_cipher/README.md#biometric-prompt-text), and that package
+owns the native prompts: which string reaches which dialog, what the OS substitutes, how to word the
+copy and what the platforms refuse to show are documented there.
+
+`BiometricConfig` reaches the plugin as `ConfigData` through
+[`BiometricConfig.toConfigData`](lib/security/models/biometric_config.dart), and the mapping is not
+one-to-one:
+
+| `BiometricConfig` | Fills | Shows on |
+| --- | --- | --- |
+| `promptTitle` | `ConfigData.biometricPromptTitle` and `AndroidConfig.promptTitle` | Android: the prompt title. iOS: the reason of the setup prompt — the only dialog the configured string reaches; the `decrypt` prompt is built by the system and the configured reason does not reach it (a [plugin limit](packages/biometric_cipher/README.md#known-limits)). macOS: never — setup shows no dialog |
+| `promptSubtitle` | `ConfigData.biometricPromptSubtitle` and `AndroidConfig.promptSubtitle` | Android: the subtitle. Apple: never — it has no subtitle, and the plugin reads the top-level `biometricPromptSubtitle` on neither platform |
+| `androidCancelButtonText` | `AndroidConfig.negativeButtonText` | Android: the negative button. Required — an empty value throws `configureError` |
+| `androidPromptDescription` | `AndroidConfig.promptDescription` | Android: the description; empty means none |
+
+The plugin table's "Not read" against `biometricPromptSubtitle` therefore says nothing about a
+locker subtitle on Android: `AndroidConfig.promptSubtitle` carries the same string.
+
+What stays a library concern is which operations reach a dialog at all. Everything below is about
+biometric credentials — a call that passes a
+[`PasswordCipherFunc`](lib/security/models/password_cipher_func.dart) never reaches the plugin and
+shows no biometric dialog.
+
+| Action | Android | iOS / macOS |
+| --- | --- | --- |
+| Enabling biometrics (`setupBiometry`) | Prompt during the wrap (`encrypt`); key generation itself is silent | iOS: the plugin's setup prompt. macOS: no dialog |
+| Unlocking, or opening a transaction (`decrypt`) | Prompt | Prompt |
+| Reading, writing or updating an entry inside an open transaction | No second prompt | No second prompt |
+| A one-shot `write`, `readValue`, `update` or `delete` | Opens its own transaction, so the prompt appears again | Same |
+| Changing the password | Prompt for the `existingCipherFunc` it is given; none for the old password | Same |
+| Disabling biometrics, state probes, key deletion | No prompt | No prompt |
+
+Inside an open `withTransaction` body the master key is unwrapped once, at open, and every later
+entry operation reuses that AES key, so no operation adds a dialog of its own. The one-shot methods
+are transactions too — `write`, `readValue`, `update`, `delete`, `changePassword` and
+`updateLockTimeout` each open their own and unwrap with the `CipherFunc` the caller passes
+([`MFALocker`](lib/locker/mfa_locker.dart)) — so a one-shot call with a `BioCipherFunc` prompts
+again even immediately after an unlock, while `changePassword` with the old password shows no
+biometric dialog and the `newCipherFunc` wrap adds none either. `determineBiometricState` is
+silent by design, and with a `biometricKeyTag` it uses the internal
+[`BiometricCipherProvider.isKeyValid`](lib/security/biometric_cipher_provider.dart) probe, which
+never prompts either.
 
 ## Project Structure
 

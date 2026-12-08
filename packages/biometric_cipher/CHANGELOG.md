@@ -5,6 +5,17 @@ All notable changes to this plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-07
+
+No code or API changes.
+
+### Changed
+
+- README: the package now documents itself — platform support, installation, the API, the
+  `ConfigData` mapping per platform, which calls show a native dialog, what the system substitutes,
+  the known limits with the code behind each, and how to word the prompt copy. The prompt reference
+  previously lived in the `locker` README.
+
 ## [0.2.0] - 2026-11-24
 
 Breaking while the package is pre-1.0, where a minor bump is the signal.

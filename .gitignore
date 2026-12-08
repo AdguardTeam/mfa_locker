@@ -57,6 +57,13 @@ lib/common/localization/generated/
 # CLAUDE
 .mcp.json
 
+# OpenCode
+opencode.json
+.opencode/
+
+# OpenChamber local lane: app data, screenshots and session artifacts — never pushed
+.openchamber/
+
 # Environment variables and secrets
 .env
 .env.*
