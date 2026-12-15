@@ -16,5 +16,7 @@ jobs:
   mirror:
     uses: AdGuardSoftwareLimited/actions/.github/workflows/mirror.yml@master
     with:
-      team: wallet
+      team: flutter
       target_repo: git@github.com:AdguardTeam/mfa_locker.git
+      # Only master and release tags go public; work-in-progress branches stay private.
+      refspecs: '+refs/heads/master:refs/heads/master +refs/tags/*:refs/tags/*'

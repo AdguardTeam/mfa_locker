@@ -68,6 +68,7 @@ opencode.json
 .env
 .env.*
 !.env.example
+!**/fastlane/.env
 *.key
 *.pem
 *.p12

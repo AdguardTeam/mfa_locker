@@ -113,7 +113,9 @@ mfa_locker/
 │   ├── packages/
 │   │   ├── action_bloc/             # Custom flutter_bloc extension adding side-effect Actions
 │   │   └── package_info_plus/       # Platform integration
-│   └── Makefile                     # Build targets for example app
+│   ├── ios/, macos/                 # Each with Gemfile + fastlane/ (Fastfile, Matchfile, .env) for CI signing builds
+│   ├── make/ci.mk                   # CI-only gha-* targets (prepare, build, lint, test), included by Makefile
+│   └── Makefile                     # Developer build targets for example app; includes make/ci.mk
 ├── test/
 │   ├── locker/                      # MFALocker, transaction, lane and zone tests (models/, utils/ nested; *_helpers.dart stubs)
 │   ├── security/                    # CipherFunc and provider tests
@@ -122,13 +124,12 @@ mfa_locker/
 │   └── mocks/                       # Mock classes (mocktail)
 ├── pubspec.yaml
 ├── analysis_options.yaml
-├── Makefile                         # Proxy to example/Makefile
-└── .ci-flutter-version              # Pinned Flutter version: 3.47.8
+└── .github/workflows/               # CI: pr-build.yml (flutter-actions), toolchain-pins.yml (pinned versions), mirror.yml
 ```
 
 ## Build And Test Commands
 
-Flutter version is pinned via `.ci-flutter-version` (→ **3.47.8**). Use `fvm` to match.
+Flutter version is pinned in `.github/workflows/toolchain-pins.yml` (→ **3.47.8**). Use `fvm` to match.
 
 ### Library (root)
 
@@ -151,9 +152,8 @@ Flutter version is pinned via `.ci-flutter-version` (→ **3.47.8**). Use `fvm` 
 | `make clean` | flutter clean + reset analyze stamp |
 | `make apk` | Release APK (android-arm64) |
 | `make release-android` | Full Android release pipeline |
-| `make ci-build-macos` | macOS build (CI) |
-| `make ci-build-ios` | iOS build (CI) |
-| `make ci-build-windows` | Windows build (CI) |
+
+CI-only targets (`gha-*`) live in `example/make/ci.mk`; `.github/workflows/pr-build.yml` calls them through the shared `flutter-actions` workflows.
 
 ### Biometric Cipher Plugin (`cd packages/biometric_cipher` first)
 
